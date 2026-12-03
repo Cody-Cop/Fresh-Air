@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d5f82">
+    <meta name="description" content="Fresh-Air – intelligens drón repüléstervező és repülés előtti ellenőrző rendszer.">
+    <title>Fresh-Air · Repüléstervező</title>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <img src="static/images/fresh-air-logo-removebg-preview.png" alt="Fresh-Air" class="brand-logo">
+        <div class="brand-divider"></div>
+        <div class="brand-subtitle">Intelligens repüléstervező</div>
+    </div>
+    <div class="topbar-actions">
+        <div class="live-status">
+            <span class="status-dot"></span>
+            <span>Tervezési mód</span>
+        </div>
+    </div>
+</header>
+
+<main class="app">
+<section class="hero">
+    <div class="hero-copy">
+        <div class="hero-kicker">DRÓN REPÜLÉSTERVEZŐ</div>
+        <h1>Tervezz okosan. <span>Repülj szabadon.</span></h1>
+        <p>
+            Jelöld ki a repülési területet, válaszd ki a drónodat,
+            add meg az időpontot, majd ellenőrizd az időjárást,
+            a légtereket és a repülés előtti biztonsági feltételeket.
+        </p>
+        <div class="hero-features">
+            <span><b>01</b> Időjárás</span>
+            <span><b>02</b> Légtér</span>
+            <span><b>03</b> Biztonsági ellenőrzés</span>
+        </div>
+    </div>
+    <div class="hero-badge">
+        <div class="hero-badge-icon">✦</div>
+        <div>
+            <strong>Repülés előtt</strong>
+            <span>minden fontos jelzés egy helyen</span>
+        </div>
+    </div>
+</section>
+
+<section class="planner-grid">
+<aside class="panel controls">
+    <div class="panel-top">
+        <div>
+            <span class="section-label">REPÜLÉSI TERV</span>
+            <h2>Állítsd össze</h2>
+        </div>
+        <span class="plan-state">1 / 3</span>
+    </div>
+
+    <section class="form-section">
+        <div class="section-heading">
+            <div class="step-number">01</div>
+            <div>
+                <h3>Repülés helye</h3>
+                <p>Válassz egy pontot a térképen.</p>
+            </div>
+        </div>
+        <div class="field">
+            <label for="locationName">Helyszín neve</label>
+            <div class="input-with-icon">
+                <span>⌖</span>
+                <input id="locationName" type="text" placeholder="pl. Eger környéke" autocomplete="off">
+            </div>
+        </div>
+        <div class="location-search">
+            <input id="locationSearch" type="text" placeholder="Hely keresése..." autocomplete="off">
+            <button id="locationSearchButton" class="icon-button" type="button" title="Hely keresése">↗</button>
+        </div>
+        <div id="locationSearchResults" class="search-results hidden"></div>
+        <div class="field">
+            <label>Kijelölt koordináta</label>
+            <div class="coordinate-box">
+                <div><span>LATITUDE</span><strong id="latValue">—</strong></div>
+                <div><span>LONGITUDE</span><strong id="lonValue">—</strong></div>
+            </div>
+        </div>
+        <div class="field">
+            <div class="field-label-row">
+                <label for="radius">Repülési zóna sugara</label>
+                <strong><span id="radiusValue">500</span> m</strong>
+            </div>
+            <input id="radius" type="range" min="50" max="5000" step="50" value="500">
+            <div class="range-scale">
+                <span>50 m</span>
+                <span>5 km</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <section class="form-section">
+        <div class="section-heading">
+            <div class="step-number">02</div>
+            <div>
+                <h3>Drónprofil</h3>
+                <p>A kockázatot a kiválasztott drónhoz igazítjuk.</p>
+            </div>
+        </div>
+        <div class="field">
+            <label for="droneSelect">Mentett drón</label>
+            <select id="droneSelect">
+                <option value="">Válassz drónt...</option>
+            </select>
+        </div>
+        <button id="addDroneButton" class="secondary-button full" type="button">
+            <span>+</span> Új drónprofil
+        </button>
+        <div id="droneForm" class="drone-form hidden">
+            <div class="form-mini-title">Új drónprofil</div>
+            <div class="field">
+                <label for="droneName">Drón neve</label>
+                <input id="droneName" type="text" placeholder="pl. Mini 4 Pro">
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="droneType">Típus</label>
+                    <select id="droneType">
+                        <option value="Consumer">Consumer</option>
+                        <option value="FPV">FPV</option>
+                        <option value="Cinematic">Cinematic</option>
+                        <option value="Heavy">Heavy</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="droneWeight">Tömeg</label>
+                    <div class="input-unit">
+                        <input id="droneWeight" type="number" min="1" step="1" placeholder="249">
+                        <span>g</span>
+                    </div>
+                </div>
+            </div>
+            <div class="field">
+                <label for="droneMaxWind">Gyártó szerinti max. szél</label>
+                <div class="input-unit">
+                    <input id="droneMaxWind" type="number" min="1" step="1" placeholder="10">
+                    <span>m/s</span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button id="cancelDroneButton" class="ghost-button" type="button">Mégse</button>
+                <button id="saveDroneButton" class="primary-button" type="button">Mentés</button>
+            </div>
+        </div>
+        <div id="selectedDrone" class="selected-drone">
+            <div class="drone-empty">
+                <span class="drone-empty-icon">◌</span>
+                <span>Még nincs kiválasztott drón.</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <section class="form-section">
+        <div class="section-heading">
+            <div class="step-number">03</div>
+            <div>
+                <h3>Repülés időpontja</h3>
+                <p>Az előrejelzés ehhez az időponthoz igazodik.</p>
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="flightDate">Dátum</label>
+                <input id="flightDate" type="date">
+            </div>
+            <div class="field">
+                <label for="flightTime">Időpont</label>
+                <input id="flightTime" type="time" value="14:00">
+            </div>
+        </div>
+        <div class="planner-note">
+            <span>ⓘ</span>
+            <p>Az időjárási előrejelzés legfeljebb a következő 16 napra érhető el.</p>
+        </div>
+    </section>
+
+    <button id="planButton" class="primary-button full plan-button" type="button">
+        <span>Repülés előtti ellenőrzés</span>
+        <span class="button-arrow">→</span>
+    </button>
+</aside>
+
+<section class="map-panel">
+    <div class="map-toolbar">
+        <div class="map-title">
+            <div class="map-title-icon">◎</div>
+            <div>
+                <strong>Repülési terület</strong>
+                <span>Kattints a térképre a középpont kijelöléséhez.</span>
+            </div>
+        </div>
+        <div class="map-actions">
+            <button id="locateButton" class="map-button" type="button">◎ Saját helyzet</button>
+        </div>
+    </div>
+    <div class="map-layer-bar">
+        <span class="layer-title">Térképrétegek</span>
+        <label class="layer-toggle">
+            <input id="airspaceToggle" type="checkbox" checked>
+            <span class="toggle-ui"></span>
+            Légtér (OpenDroneSpace + OpenAIP)
+        </label>
+        <label class="layer-toggle">
+            <input id="zoneToggle" type="checkbox" checked>
+            <span class="toggle-ui"></span>
+            Repülési zóna
+        </label>
+        <button id="refreshAirspaceButton" class="layer-refresh" type="button">↻ Frissítés</button>
+    </div>
+    <div id="map"></div>
+    <div class="map-status">
+        <span class="map-status-dot"></span>
+        <span id="mapStatus">Jelölj ki egy pontot a térképen.</span>
+    </div>
+    <div class="map-legend">
+        <span><i class="legend-dot danger"></i> Korlátozó</span>
+        <span><i class="legend-dot warning"></i> Ellenőrizendő</span>
+        <span><i class="legend-dot info"></i> Tájékoztató</span>
+    </div>
+</section>
+
+</section>
+
+<section id="results" class="results hidden">
+    <div class="results-header">
+        <div>
+            <span class="eyebrow">REPÜLÉS ELŐTTI ELLENŐRZÉS</span>
+            <h2>Repülési jelentés</h2>
+            <p id="resultLocation">—</p>
+        </div>
+        <div id="overallStatus" class="overall-status">Ellenőrzés...</div>
+    </div>
+
+
+    <div class="result-grid">
+        <article class="result-card">
+            <div class="card-title">
+                <div class="card-icon weather">☼</div>
+                <div>
+                    <span>01</span>
+                    <h3>Várható időjárás</h3>
+                </div>
+            </div>
+            <div id="weatherLoading" class="loading-state">
+                <span class="spinner"></span>
+                Időjárási adatok betöltése..
+            </div>
+            <div id="weatherContent" class="hidden">
+                <div class="weather-main">
+                    <div class="weather-temperature">
+                        <span id="weatherEmoji" class="weather-emoji">☀️</span>
+                        <strong id="temperature">—</strong>
+                        <span>°C</span>
+                    </div>
+                    <p id="weatherDescription">—</p>
+                </div>
+                <div class="weather-stats">
+                    <div><span>Szél</span><strong id="wind">—</strong></div>
+                    <div><span>Széllökés</span><strong id="gust">—</strong></div>
+                    <div><span>Csapadék</span><strong id="rain">—</strong></div>
+                    <div><span>Felhőzet</span><strong id="cloud">—</strong></div>
+                    <div><span>Látótávolság</span><strong id="visibility">—</strong></div>
+                    <div><span>UV-index</span><strong id="uv">—</strong></div>
+                </div>
+                <div id="weatherWarning" class="inline-warning hidden"></div>
+            </div>
+        </article>
+
+        <article class="result-card">
+            <div class="card-title">
+                <div class="card-icon airspace">⌁</div>
+                <div>
+                    <span>02</span>
+                    <h3>Légtér ellenőrzés</h3>
+                </div>
+            </div>
+            <div id="airspaceLoading" class="loading-state">
+                <span class="spinner"></span>
+                Légtéradatok lekérése..
+            </div>
+            <div id="airspaceContent" class="hidden">
+                <div id="airspaceSummary" class="airspace-summary"></div>
+                <div id="airspaceStats" class="airspace-stats"></div>
+                <div id="airspaceList" class="airspace-list"></div>
+                <div class="official-note">
+                    <div class="official-note-icon">!</div>
+                    <div>
+                        <strong>Hivatalos ellenőrzés szükséges</strong>
+                        <p>A térképen jelenleg az OpenAIP-ből lekért kiegészítő légterek láthatók. Az OpenDroneSpace teljes adatállománya még nincs bekötve. Repülés előtt mindig ellenőrizd a MyDroneSpace hivatalos rendszerét és a hatályos légügyi tájékoztatókat is.</p>
+                        <a href="https://app.mydronespace.hu/" target="_blank" rel="noopener noreferrer">mydronespace megnyitása →</a>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <article class="result-card recommendation-card">
+        <div class="card-title">
+            <div class="card-icon recommendation">✦</div>
+            <div>
+                <span>03</span>
+                <h3>Személyre szabott ajánlások</h3>
+            </div>
+        </div>
+        <div id="recommendations">—</div>
+    </article>
+
+    <div class="results-footer">
+        <span>Adatok ellenőrzése: <strong id="lastChecked">—</strong></span>
+        <span>Fresh-Air v2</span>
+    </div>
+</section>
+</main>
+
+<footer>
+    <div>
+        <strong>Fresh-Air</strong>
+        <span>Intelligens dróntervező</span>
+    </div>
+    <div class="footer-sources">
+        <span>Időjárás: Open-Meteo</span>
+        <span>Térkép: OpenStreetMap</span>
+        <span>Légtéradatok: OpenDroneSpace (statikus) · OpenAIP</span>
+    </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="static/js/config.js"></script>
+<script src="static/js/weather.js"></script>
+<script src="static/js/airspace.js"></script>
+<script src="static/js/app.js"></script>
+</body>
+</html>
